@@ -10,7 +10,7 @@ BOOK = f'''<section class="pad" style="padding-top:0"><div class="wrap"><div cla
 <a class="btn btn-ghost" style="color:#fff;box-shadow:inset 0 0 0 1.5px #fff" href="tel:022874924">{ICONS["phone"]}02-287-4924</a></div></div></div></section>'''
 
 PAGES = {
-    'index.html': ('Valor Clinic | Psoriasis, skin, heart and liver care in Sathorn, Bangkok',
+    'index.html': ('Valor Clinic | The Science of Control. Advanced treatment for psoriasis and chronic disease in Sathorn, Bangkok',
                    'Valor Clinic provides comprehensive medical services in dermatology, psoriasis, liver care, cardiology, and metabolic health. Iyara Tower, Sathorn, Bangkok.', 'home.js'),
     'skin.html': ('Skin | Valor Clinic', 'Dermatology and aesthetic services by a board-certified dermatologist at Valor Clinic, Sathorn, Bangkok.', 'pages.js'),
     'metabolic-care.html': ('Metabolic Care | Valor Clinic', 'Cardio-monitoring, FibroScan liver care and weight management at Valor Clinic, Sathorn, Bangkok.', 'pages.js'),

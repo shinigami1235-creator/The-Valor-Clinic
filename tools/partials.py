@@ -14,7 +14,7 @@ SWOOSH = '<svg class="swoosh" viewBox="0 0 540 200" aria-hidden="true"><path d="
 NAV_ITEMS = [
     ('index.html', 'Home'),
     ('about.html', 'About'),
-    ('skin.html', 'Skin'),
+    ('skin.html', 'Psoriasis and Skin'),
     ('metabolic-care.html', 'Metabolic Care'),
     ('videos.html', 'Videos'),
     ('https://thevalorclinic.com/category/article/', 'Articles'),
@@ -42,7 +42,7 @@ FOOTER = f'''<footer><div class="wrap">
   <p style="margin-top:18px;max-width:34ch">Valor Clinic provides comprehensive medical services in dermatology, psoriasis, liver care, cardiology, and metabolic health.</p></div>
  <div><h5>Sitemap</h5><ul>
   <li><a href="index.html">Home</a></li><li><a href="about.html">About Valor Clinic</a></li>
-  <li><a href="skin.html">Skin</a></li><li><a href="metabolic-care.html">Metabolic Care</a></li>
+  <li><a href="skin.html">Psoriasis and Skin</a></li><li><a href="metabolic-care.html">Metabolic Care</a></li>
   <li><a href="videos.html">Videos</a></li><li><a href="https://thevalorclinic.com/category/article/" target="_blank" rel="noopener">Articles</a></li>
   <li><a href="contact.html">Contact Us</a></li><li><a href="https://thevalorclinic.com/en/privacy-policy/" target="_blank" rel="noopener">Privacy Policy</a></li></ul></div>
  <div><h5>Follow Us</h5><ul>
@@ -81,8 +81,9 @@ def page(title, desc, current, body, scripts='', v='', gsap=False):
 <meta property="og:image" content="https://i.ytimg.com/vi/xGNp8zgXBd0/maxresdefault.jpg">
 <link rel="icon" href="assets/favicon.png">
 <link rel="preconnect" href="https://i.ytimg.com">
-<link rel="preload" href="fonts/prompt-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/prompt-latin-300-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/newsreader-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/ibm-plex-sans-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preconnect" href="https://images.unsplash.com">
 <link rel="stylesheet" href="css/site.css?v={v}">
 <script type="importmap">{{"imports":{{"three":"./vendor/three.module.min.js"}}}}</script>
 </head>
