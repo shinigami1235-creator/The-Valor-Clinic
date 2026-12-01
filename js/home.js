@@ -96,7 +96,7 @@ function mix(a, b, t) {
 })();
 
 // booking band: the same line, steady
-makeTrace($('#bookTrace'), { c: 1, color: 'rgba(255,255,255,.9)', halo: false, showBand: false, band: 0.62, width: 2.4, speed: 0.8 });
+makeTrace($('#bookTrace'), { c: 1, color: 'rgba(255,255,255,.9)', halo: false, showBand: false, band: 0.9, width: 2.4, speed: 0.8 });
 
 // ---------- WPD line fills in as you scroll ----------
 (() => {
