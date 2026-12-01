@@ -424,7 +424,8 @@ dialog.modal:modal{overscroll-behavior:contain}
 .ch{position:relative;min-height:100svh;display:flex;flex-direction:column;padding-top:calc(var(--nav-h) + 28px);background:var(--paper)}
 .ch-head{display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,400px);gap:24px 48px;align-items:end;width:100%}
 .ch-kicker{grid-column:1/-1;font-size:15px;font-weight:500;color:var(--red-deep)}
-.ch-title{font-size:clamp(54px,min(10.4vw,16.5vh),170px);line-height:.88;letter-spacing:-.035em;font-weight:400}
+.ch-tw{container-type:inline-size;min-width:0}
+.ch-title{font-size:min(20.4cqi,16.5vh,170px);line-height:.88;letter-spacing:-.035em;font-weight:400}
 .ch-title .ln{display:block;overflow:hidden;padding-bottom:.08em}
 .ch-title .ln>span{display:inline-block;animation:rise 1s var(--ease) both}
 .ch-title .ln:nth-child(2)>span{animation-delay:.08s}
@@ -640,7 +641,6 @@ dialog.modal:modal{overscroll-behavior:contain}
   .fig{min-height:280px}
 }
 @media (max-width:560px){
-  .ch-title{font-size:clamp(50px,15vw,72px)}
   .ch-side p{font-size:16.5px}
   .ch-stage{min-height:330px}
   .ch-head{gap:16px}
