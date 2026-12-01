@@ -153,6 +153,7 @@ function makeFlare(canvas, cards) {
   const flare = makeFlare($('#flare'), cards);
   const ctrl = $('#ctrl'), lbl = $('#actLbl'), sub = $('#actSub'), hint = $('#hint');
   const moments = cards.map((el) => ({ el, at: +el.dataset.at }));
+  if (matchMedia('(pointer: coarse)').matches) hint.textContent = 'Touch the photos to calm the flare, or drag to take control.';
   const states = [
     ['Flaring', 'Red, thick patches with heavy white scales.'],
     ['Settling', 'Treatment starts to calm the inflammation.'],
