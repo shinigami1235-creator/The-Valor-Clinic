@@ -118,11 +118,17 @@ function makeFlare(canvas, cards) {
     mx.fillStyle = 'rgba(0,0,0,0.012)'; mx.fillRect(0, 0, mask.width, mask.height);
     mx.globalCompositeOperation = 'source-over';
     if (!P.on) return;
-    P.x += (P.tx - P.x) * 0.3; P.y += (P.ty - P.y) * 0.3;
-    const r = Math.max(70, Math.min(W, H) * 0.24) / 2, x = P.x / 2, y = P.y / 2;
-    const g = mx.createRadialGradient(x, y, 0, x, y, r);
-    g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(0.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
-    mx.fillStyle = g; mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fill();
+    const ox = P.x, oy = P.y;
+    P.x += (P.tx - P.x) * 0.35; P.y += (P.ty - P.y) * 0.35;
+    const r = Math.max(60, Math.min(W, H) * 0.22) / 2;
+    // stamp along the path so a quick sweep leaves an unbroken trail
+    const d = Math.hypot(P.x - ox, P.y - oy) / 2, n = Math.max(1, Math.ceil(d / (r * 0.3)));
+    for (let i = 1; i <= n; i++) {
+      const x = (ox + (P.x - ox) * i / n) / 2, y = (oy + (P.y - oy) * i / n) / 2;
+      const g = mx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(0,0,0,${0.45 / Math.sqrt(n)})`); g.addColorStop(0.55, `rgba(0,0,0,${0.22 / Math.sqrt(n)})`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      mx.fillStyle = g; mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fill();
+    }
   }
   function frame(now) { paint(); onFrame?.(); draw(now); if (run) raf = requestAnimationFrame(frame); }
   const stage = canvas.parentElement;

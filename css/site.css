@@ -644,7 +644,8 @@ dialog.modal:modal{overscroll-behavior:contain}
   .ch-ctrl{grid-template-columns:1fr;gap:6px}
   .ch-ctrl .hint{grid-column:auto}
   .readout small{min-height:0}
-  .readout{flex-direction:row;align-items:baseline;gap:10px}
+  .readout{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:baseline;column-gap:14px;max-width:none}
+  .readout span{grid-column:1/-1}
   .lives-grid,.treat-grid{grid-template-columns:1fr}
   .lv-photo{min-height:560px}
   .cond-box{grid-template-columns:1fr}
