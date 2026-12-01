@@ -127,6 +127,10 @@ p{margin:0}
   .step p{font-size:16px}
   .beyond .foot{display:none}
   .dots{bottom:auto;top:calc(56svh - 26px)}
+  .beyond .pin{height:auto;min-height:100svh;padding-bottom:32px}
+  .bnav{bottom:auto;top:calc(56svh - 36px)}
+  .bnav button{width:44px;height:44px}
+  .dots button{width:30px}
   .mark span{display:none}
 }
 
@@ -672,3 +676,8 @@ dialog.modal:modal{overscroll-behavior:contain}
   .fig *,.bio .s{animation:none!important}
   .mo img,.mo figcaption,.rv-img img{transition:none}
 }
+
+.bnav{position:absolute;right:var(--pad);bottom:24px;z-index:3;display:flex;gap:8px}
+.bnav button{width:48px;height:48px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;color:#fff;font-size:18px;transition:background-color .2s,transform .12s var(--ease)}
+.bnav button:active{transform:scale(.94)}
+@media (hover:hover) and (pointer:fine){.bnav button:hover{background:rgba(255,255,255,.12)}}

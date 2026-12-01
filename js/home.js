@@ -247,7 +247,7 @@ steps.forEach((s, i) => {
   const d = document.createElement('button'); d.type = 'button'; d.setAttribute('aria-label', s.querySelector('h3').textContent);
   d.addEventListener('click', () => goStep(i)); dots.appendChild(d);
 });
-let cur = -1, st = null;
+let cur = -1;
 let body = { setStep() {} };
 new IntersectionObserver(async ([e], io) => {
   if (!e.isIntersecting) return;
@@ -262,31 +262,18 @@ function showStep(i) {
   $$('button', dots).forEach((d, k) => d.classList.toggle('on', k === i));
   body.setStep(i);
 }
-let lock = null, lockTimer = 0;
-const unlock = () => { lock = null; clearTimeout(lockTimer); };
-['wheel', 'touchstart', 'keydown'].forEach((ev) => addEventListener(ev, unlock, { passive: true }));
-function goStep(i) {
-  showStep(i);
-  if (!st) return;
-  lock = i; clearTimeout(lockTimer); lockTimer = setTimeout(unlock, 1600);
-  const y = st.start + (st.end - st.start) * ((i + 0.5) / steps.length);
-  scrollTo({ top: y, behavior: 'smooth' });
+// the section scrolls like any other; steps change from the markers, the bars or the arrows,
+// and walk through by themselves while it is on screen until someone picks one
+let auto = !still, autoT = 0;
+function goStep(i, byUser = true) {
+  if (byUser) { auto = false; clearTimeout(autoT); }
+  showStep((i + steps.length) % steps.length);
 }
+$('#bPrev').addEventListener('click', () => goStep(cur - 1));
+$('#bNext').addEventListener('click', () => goStep(cur + 1));
 showStep(0);
-(() => {
-  const g = window.gsap, ST = window.ScrollTrigger; if (!g || !ST) return;
-  g.registerPlugin(ST);
-  st = ST.create({
-    trigger: '#beyond', start: 'top top', end: () => '+=' + innerHeight * steps.length * 0.8,
-    pin: '#beyond .pin', pinSpacing: true, anticipatePin: 1,
-    onUpdate: (self) => {
-      const i = Math.min(steps.length - 1, Math.floor(self.progress * steps.length));
-      if (lock !== null) { if (i === lock) unlock(); return; }
-      showStep(i);
-    },
-  });
-  addEventListener('load', () => ST.refresh());
-})();
+const tickAuto = () => { clearTimeout(autoT); if (auto) autoT = setTimeout(() => { if (auto) { goStep(cur + 1, false); tickAuto(); } }, 6000); };
+onView($('#beyond'), (_, vis) => { if (vis) tickAuto(); else clearTimeout(autoT); }, { once: false, t: 0.5 });
 
 // ---------- Q&A ----------
 const qa = $('#qaGrid');
