@@ -18,17 +18,18 @@
       <figure class="mo" data-at="0.66"><img src="https://images.unsplash.com/photo-1710186012271-98c22585a76b?auto=format&amp;fit=crop&amp;w=640&amp;h=820&amp;q=70" alt="Friends sharing dishes around a table" width="640" height="820"><figcaption><b>Share a meal</b><a href="https://unsplash.com/@susan0175?utm_source=valor_clinic&amp;utm_medium=referral" target="_blank" rel="noopener">Trung Manh cong / Unsplash</a></figcaption></figure>
       <figure class="mo" data-at="0.86"><img src="https://images.unsplash.com/photo-1672934516793-dd127cf1622d?auto=format&amp;fit=crop&amp;w=640&amp;h=820&amp;q=70" alt="Two friends smiling outside a building" width="640" height="820"><figcaption><b>Smile again</b><a href="https://unsplash.com/@yoavaziz?utm_source=valor_clinic&amp;utm_medium=referral" target="_blank" rel="noopener">Yoav Aziz / Unsplash</a></figcaption></figure>
     </div>
-    <canvas id="trace" aria-hidden="true"></canvas>
+    <canvas id="flare" aria-hidden="true"></canvas>
   </div>
 
   <div class="wrap ch-ctrl">
-    <div class="readout"><span>Disease activity</span><b id="actLbl">Flaring</b></div>
-    <div class="slider">
+    <div class="readout" aria-live="polite"><span>Disease activity</span><b id="actLbl">Flaring</b><small id="actSub">Red, thick patches with heavy white scales.</small></div>
+    <div class="slider" id="sliderBox">
       <span class="end">Flare</span>
-      <input type="range" id="ctrl" min="0" max="100" value="0" aria-label="Move from flare to in control" aria-valuetext="Flaring">
+      <div class="rail"><input type="range" id="ctrl" min="0" max="100" value="0" aria-label="Move from flare to in control" aria-valuetext="Flaring"><span class="tick" style="left:35%"></span><span class="tick" style="left:78%"></span></div>
       <span class="end">In control</span>
+      <button class="replay" id="replay" type="button" aria-label="Show the flare again"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" d="M4 12a8 8 0 1 0 2.4-5.7M4 4v4h4"/></svg></button>
     </div>
-    <p class="hint" id="hint">Drag to bring it under control</p>
+    <p class="hint" id="hint">Move across the photos to calm the flare, or drag to take control.</p>
   </div>
 </section>
 

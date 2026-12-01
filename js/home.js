@@ -71,28 +71,117 @@ function mix(a, b, t) {
   const A = p(a), B = p(b); return `rgb(${A.map((v, i) => Math.round(v + (B[i] - v) * t)).join(',')})`;
 }
 
-// hero: drag (or watch) the flare settle; daily life comes back in colour as it does
+// hero: the flare sits over daily life as a veil of inflamed red.
+// The slider controls it for the whole picture; a cursor or finger calms it where it passes,
+// and that local calm fades back while the disease is not under control.
+function makeFlare(canvas, cards) {
+  const ctx = canvas.getContext('2d');
+  const mask = document.createElement('canvas'), mx = mask.getContext('2d');
+  let W = 0, H = 0, dpr = 1, rects = [], c = 0, run = false, raf = 0, onFrame = null, t0 = performance.now();
+  const blobs = Array.from({ length: 22 }, (_, i) => ({ x: (i % 11) / 10 + (Math.random() - 0.5) * 0.08, y: i < 11 ? 0.3 + Math.random() * 0.2 : 0.65 + Math.random() * 0.25, r: 0.07 + Math.random() * 0.1, p: Math.random() * 6.3, s: 0.5 + Math.random() }));
+  const P = { x: 0, y: 0, tx: 0, ty: 0, on: false };
+  function size() {
+    dpr = Math.min(devicePixelRatio || 1, 2); W = canvas.clientWidth; H = canvas.clientHeight;
+    canvas.width = W * dpr; canvas.height = H * dpr; mask.width = Math.ceil(W / 2); mask.height = Math.ceil(H / 2);
+    const s = canvas.getBoundingClientRect();
+    rects = cards.map((el) => { const r = el.getBoundingClientRect(); return [r.left - s.left, r.top - s.top, r.width, r.height]; });
+    draw(performance.now());
+  }
+  function draw(now) {
+    if (!W) return;
+    const t = (now - t0) / 1000, k = 1 - c;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.clearRect(0, 0, W, H);
+    if (k < 0.005) return;
+    ctx.save();
+    ctx.beginPath(); rects.forEach(([x, y, w, h]) => ctx.roundRect(x, y, w, h, 16)); ctx.clip();
+    // washed-out veil: life is there, but muted
+    ctx.fillStyle = `rgba(243,236,231,${0.5 * k})`; ctx.fillRect(0, 0, W, H);
+    // inflamed patches that swell and pulse
+    const R = Math.max(W, H);
+    for (const b of blobs) {
+      const pulse = 1 + 0.14 * Math.sin(t * 1.6 * b.s + b.p);
+      const x = (b.x + Math.sin(t * 0.25 * b.s + b.p) * 0.02) * W, y = (b.y + Math.cos(t * 0.3 * b.s + b.p) * 0.03) * H;
+      const r = b.r * R * pulse * (0.35 + 0.65 * k);
+      const g = ctx.createRadialGradient(x, y, 0, x, y, r);
+      g.addColorStop(0, `rgba(196,44,40,${0.5 * k})`); g.addColorStop(0.45, `rgba(209,58,53,${0.24 * k})`); g.addColorStop(1, 'rgba(209,58,53,0)');
+      ctx.fillStyle = g; ctx.fillRect(x - r, y - r, r * 2, r * 2);
+    }
+    // where the pointer has been, the flare is calm for a while
+    ctx.globalCompositeOperation = 'destination-out';
+    ctx.drawImage(mask, 0, 0, W, H);
+    ctx.restore();
+  }
+  function paint() {
+    // calm fades back slowly: the flare returns unless it is controlled
+    mx.globalCompositeOperation = 'destination-out';
+    mx.fillStyle = 'rgba(0,0,0,0.012)'; mx.fillRect(0, 0, mask.width, mask.height);
+    mx.globalCompositeOperation = 'source-over';
+    if (!P.on) return;
+    P.x += (P.tx - P.x) * 0.3; P.y += (P.ty - P.y) * 0.3;
+    const r = Math.max(70, Math.min(W, H) * 0.24) / 2, x = P.x / 2, y = P.y / 2;
+    const g = mx.createRadialGradient(x, y, 0, x, y, r);
+    g.addColorStop(0, 'rgba(0,0,0,.5)'); g.addColorStop(0.6, 'rgba(0,0,0,.25)'); g.addColorStop(1, 'rgba(0,0,0,0)');
+    mx.fillStyle = g; mx.beginPath(); mx.arc(x, y, r, 0, 7); mx.fill();
+  }
+  function frame(now) { paint(); onFrame?.(); draw(now); if (run) raf = requestAnimationFrame(frame); }
+  const stage = canvas.parentElement;
+  const move = (e) => { const s = canvas.getBoundingClientRect(); P.tx = e.clientX - s.left; P.ty = e.clientY - s.top; if (!P.on) { P.x = P.tx; P.y = P.ty; } P.on = true; };
+  stage.addEventListener('pointermove', move, { passive: true });
+  stage.addEventListener('pointerdown', move, { passive: true });
+  stage.addEventListener('pointerleave', () => { P.on = false; });
+  stage.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') P.on = false; });
+  new ResizeObserver(size).observe(canvas); size();
+  onView(canvas, (_, vis) => { if (vis && !run) { run = true; raf = requestAnimationFrame(frame); } else if (!vis) { run = false; cancelAnimationFrame(raf); } }, { once: false, t: 0 });
+  return {
+    set c(v) { c = v; }, get c() { return c; },
+    tick(fn) { onFrame = fn; },
+    calmed() { return P.on; },
+    clear() { mx.clearRect(0, 0, mask.width, mask.height); },
+    redraw() { draw(performance.now()); },
+  };
+}
+
 (() => {
-  const trace = makeTrace($('#trace'));
-  const ctrl = $('#ctrl'), lbl = $('#actLbl'), hint = $('#hint');
-  const moments = $$('#moments .mo').map((el) => ({ el, at: +el.dataset.at }));
-  let target = 0, cur = 0, user = false;
-  const words = ['Flaring', 'Settling', 'In control'];
+  const cards = $$('#moments .mo');
+  const flare = makeFlare($('#flare'), cards);
+  const ctrl = $('#ctrl'), lbl = $('#actLbl'), sub = $('#actSub'), hint = $('#hint');
+  const moments = cards.map((el) => ({ el, at: +el.dataset.at }));
+  const states = [
+    ['Flaring', 'Red, thick patches with heavy white scales.'],
+    ['Settling', 'Treatment starts to calm the inflammation.'],
+    ['In control', 'A normal and happy life, with the disease under control.'],
+  ];
+  let target = 0, cur = 0, user = false, shown = -1, autoId = 0;
   function apply() {
     const s = cur < 0.35 ? 0 : cur < 0.78 ? 1 : 2;
-    if (lbl.textContent !== words[s]) { lbl.textContent = words[s]; lbl.dataset.s = s; ctrl.setAttribute('aria-valuetext', words[s]); }
+    if (s !== shown) {
+      if (user && shown !== -1) navigator.vibrate?.(8);
+      shown = s; lbl.textContent = states[s][0]; lbl.dataset.s = s; sub.textContent = states[s][1];
+      ctrl.setAttribute('aria-valuetext', states[s][0]);
+    }
     moments.forEach((m) => m.el.classList.toggle('on', cur >= m.at));
+    ctrl.style.setProperty('--knob', mix('#d13a35', '#1d2227', cur));
     if (!user) ctrl.value = Math.round(cur * 100);
   }
-  trace.tick(() => { cur += (target - cur) * 0.05; trace.c = cur; apply(); });
-  ctrl.addEventListener('input', () => { user = true; target = ctrl.value / 100; hint.classList.add('gone'); if (still) { cur = target; trace.c = cur; trace.settle(); apply(); } });
-  if (still) { target = cur = 0.9; trace.c = cur; trace.settle(); apply(); return; }
-  // on first load the line settles by itself once, then the slider is theirs
-  setTimeout(() => {
-    const t0 = performance.now(), D = 4200;
-    const run = (now) => { if (user) return; const k = Math.min(1, (now - t0) / D); target = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; if (k < 1) requestAnimationFrame(run); };
-    requestAnimationFrame(run);
-  }, 1400);
+  flare.tick(() => { cur += (target - cur) * (still ? 1 : 0.06); flare.c = cur; apply(); });
+  ctrl.addEventListener('input', () => { user = true; cancelAnimationFrame(autoId); target = ctrl.value / 100; hint.classList.add('gone'); if (still) { cur = target; flare.c = cur; flare.redraw(); apply(); } });
+  function play(delay) {
+    cancelAnimationFrame(autoId); user = false; flare.clear();
+    target = cur = 0; flare.c = 0; apply(); flare.redraw();
+    if (still) { target = cur = 1; flare.c = 1; apply(); flare.redraw(); return; }
+    const start = performance.now() + delay, D = 5200;
+    const run = (now) => {
+      if (user) return;
+      const k = Math.max(0, Math.min(1, (now - start) / D));
+      target = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
+      if (k < 1) autoId = requestAnimationFrame(run);
+    };
+    autoId = requestAnimationFrame(run);
+  }
+  $('#replay').addEventListener('click', () => { play(900); hint.classList.remove('gone'); });
+  // the flare holds for a moment on first load, long enough to try calming it by hand
+  play(2600);
 })();
 
 // booking band: the same line, steady
